@@ -1,0 +1,25 @@
+pluginManagement {
+    repositories {
+        gradlePluginPortal()
+        google()
+        mavenCentral()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = "Mvi-Hilt-Coroutine"
+include ':app'
+
+rootProject.children.each { module ->
+    module.buildFileName = "${module.name}.gradle"
+    module.children.each{ subModule ->
+        subModule.buildFileName = "${module.name}.${subModule.name}.gradle"
+    }
+
+}
+
