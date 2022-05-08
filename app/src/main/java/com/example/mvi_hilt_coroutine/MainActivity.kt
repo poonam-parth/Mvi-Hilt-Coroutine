@@ -1,13 +1,20 @@
 package com.example.mvi_hilt_coroutine
 
 import android.os.Bundle
-import com.example.learningandroid.base.BaseActivity
+import androidx.lifecycle.ViewModelProvider
+import com.example.mvi_hilt_coroutine.base.BaseActivity
 import com.example.mvi_hilt_coroutine.databinding.ActivityMainBinding
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.merge
 
-class MainActivity :  BaseActivity<MainContract.Intent, MainContract.State, MainContract.ViewEvents, MainContract.PartialStates>(){
+
+@AndroidEntryPoint
+class MainActivity :
+    BaseActivity<MainContract.Intent, MainContract.State, MainContract.ViewEvents, MainContract.PartialStates, MainViewModel>() {
+
+    override val viewModel by lazy {   ViewModelProvider(this)[MainViewModel::class.java] }
 
     private val viewBinding by lazy { ActivityMainBinding.inflate(layoutInflater) }
 
@@ -32,5 +39,6 @@ class MainActivity :  BaseActivity<MainContract.Intent, MainContract.State, Main
     override fun handleViewEvent(viewevent: MainContract.ViewEvents) {
 
     }
+
 
 }

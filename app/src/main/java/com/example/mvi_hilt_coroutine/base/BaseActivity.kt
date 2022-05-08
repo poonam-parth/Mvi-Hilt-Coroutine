@@ -1,9 +1,8 @@
-package com.example.learningandroid.base
+package com.example.mvi_hilt_coroutine.base
 
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
-import com.example.mvi_hilt_coroutine.base.*
-import dagger.android.AndroidInjection
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -11,11 +10,10 @@ import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.onEach
 import javax.inject.Inject
 
-abstract class BaseActivity<I : UserIntent, S : UiState, VE : ViewEvent, PS : PartialState<S>> :
-    AppCompatActivity() {
 
-    @Inject
-    lateinit var viewModel: BaseViewModel<I, S, VE, PS>
+abstract class BaseActivity<I : UserIntent, S : UiState, VE : ViewEvent, PS : PartialState<S>,VM:BaseViewModel<I, S, VE, PS>> :
+    AppCompatActivity() {
+    protected abstract val viewModel: VM
 
     fun pushIntent(intent : I) = viewModel.pushIntent(intent)
 
@@ -30,7 +28,6 @@ abstract class BaseActivity<I : UserIntent, S : UiState, VE : ViewEvent, PS : Pa
 
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        AndroidInjection.inject(this)
         super.onCreate(savedInstanceState)
         viewModel.setUpStates()
     }

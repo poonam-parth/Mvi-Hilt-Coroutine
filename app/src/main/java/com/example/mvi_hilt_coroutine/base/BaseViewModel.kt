@@ -2,13 +2,12 @@ package com.example.mvi_hilt_coroutine.base
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-abstract class BaseViewModel<I: UserIntent,S: UiState,VE: ViewEvent,PS: PartialState<S>> protected constructor(private val initialState: S, private val appDispatchers: CoroutineDispatcher = Dispatchers.IO) : ViewModel() {
+abstract class BaseViewModel<I: UserIntent,S: UiState,VE: ViewEvent,PS: PartialState<S>> protected constructor(private val initialState: S) : ViewModel() {
 
     private val stateRelay = MutableStateFlow<S>(initialState)
     val states = stateRelay.asStateFlow()
@@ -39,11 +38,11 @@ abstract class BaseViewModel<I: UserIntent,S: UiState,VE: ViewEvent,PS: PartialS
         .debounce(32)
         .onEach { stateRelay.emit(it) }
         .catch { println("Some State Error $it") }
-        .flowOn(appDispatchers)
+        .flowOn(Dispatchers.IO)
         .launchIn(viewModelScope)
 
     suspend fun attachIntents(intent : Flow<I>){
-        withContext(appDispatchers){
+        withContext(Dispatchers.IO){
             intent.collect {
                 pushIntent(it)
             }

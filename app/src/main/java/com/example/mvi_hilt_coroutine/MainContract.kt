@@ -4,6 +4,7 @@ import com.example.mvi_hilt_coroutine.base.PartialState
 import com.example.mvi_hilt_coroutine.base.UiState
 import com.example.mvi_hilt_coroutine.base.UserIntent
 import com.example.mvi_hilt_coroutine.base.ViewEvent
+import javax.inject.Inject
 
 interface MainContract {
 

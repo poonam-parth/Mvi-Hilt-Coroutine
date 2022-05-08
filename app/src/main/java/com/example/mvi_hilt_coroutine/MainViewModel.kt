@@ -4,9 +4,7 @@ package com.example.mvi_hilt_coroutine
 import com.example.mvi_hilt_coroutine.base.BaseViewModel
 import com.example.mvi_hilt_coroutine.base.Result
 import com.example.mvi_hilt_coroutine.base.wrap
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
@@ -14,10 +12,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import javax.inject.Inject
 
-@OptIn(ExperimentalCoroutinesApi::class)
-class MainViewModel @Inject constructor() : BaseViewModel<MainContract.Intent, MainContract.State, MainContract.ViewEvents, MainContract.PartialStates>(
-    MainContract.State(),
-) {
+@HiltViewModel
+class MainViewModel @Inject constructor(initialState: MainContract.State) :
+    BaseViewModel<MainContract.Intent, MainContract.State, MainContract.ViewEvents, MainContract.PartialStates>(
+        initialState
+    ) {
 
     override fun partialStates(): Flow<MainContract.PartialStates> {
         return merge(
