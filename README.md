@@ -7,7 +7,7 @@
 [![Kotlin](https://img.shields.io/badge/kotlin-1.6.10-blue.svg?logo=kotlin)](http://kotlinlang.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-purple.svg)](https://opensource.org/licenses/MIT)
 
-## Key Feature
+## Summary
 *   Architecture : MVI / Coroutine / Flow
 *   DI : Hilt
 *   Network Library : Retrofit2
