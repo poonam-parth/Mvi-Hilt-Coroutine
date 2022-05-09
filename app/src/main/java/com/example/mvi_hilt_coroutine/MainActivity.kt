@@ -1,9 +1,13 @@
 package com.example.mvi_hilt_coroutine
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.DividerItemDecoration
 import com.example.mvi_hilt_coroutine.base.BaseActivity
 import com.example.mvi_hilt_coroutine.databinding.ActivityMainBinding
+import com.example.mvi_hilt_coroutine.list.NewsAdapter
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -12,20 +16,38 @@ import kotlinx.coroutines.flow.merge
 
 @AndroidEntryPoint
 class MainActivity :
-    BaseActivity<MainContract.Intent, MainContract.State, MainContract.ViewEvents, MainContract.PartialStates, MainViewModel>() {
+    BaseActivity<MainContract.Intent, MainContract.State, MainContract.ViewEvents, MainContract.PartialStates, MainViewModel>(),
+    NewsAdapter.OnNewsItemClickedListener{
 
     override val viewModel by lazy {   ViewModelProvider(this)[MainViewModel::class.java] }
 
     private val viewBinding by lazy { ActivityMainBinding.inflate(layoutInflater) }
 
+    lateinit var newsAdapter: NewsAdapter
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(viewBinding.root)
+        initRecycleView()
+    }
+
+
+    private fun initRecycleView(){
+        newsAdapter = NewsAdapter(emptyList())
+        viewBinding.rvNews.adapter = newsAdapter
+        val dividerItemDecoration =  DividerItemDecoration(this, DividerItemDecoration.VERTICAL);
+        viewBinding.rvNews.addItemDecoration(dividerItemDecoration)
+        newsAdapter.setClickListener(this)
     }
 
     override fun render(state: MainContract.State) {
         viewBinding.apply {
             refresh.isRefreshing = state.pullToRefresh
+            if(state.articles.isNotEmpty()){
+                lifecycleScope.launch {
+                    newsAdapter.updateNewsDiff(state.articles)
+                }
+            }
         }
     }
 
@@ -38,6 +60,11 @@ class MainActivity :
 
     override fun handleViewEvent(viewevent: MainContract.ViewEvents) {
 
+    }
+
+    override fun onItemClicked(url: String) {
+        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+        startActivity(browserIntent)
     }
 
 
