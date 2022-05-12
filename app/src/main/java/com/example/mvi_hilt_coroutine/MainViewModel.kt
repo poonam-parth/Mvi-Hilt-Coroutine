@@ -7,8 +7,6 @@ import com.example.mvi_hilt_coroutine.base.wrap
 import com.example.mvi_hilt_coroutine.data.usecase.GetEveryThingUsecase
 import dagger.Lazy
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -26,17 +24,28 @@ class MainViewModel @Inject constructor(
 
     override fun partialStates(): Flow<MainContract.PartialStates> {
         return merge(
-            getArticleData(),
+            syncData(),
+            getArticle(),
         )
     }
 
-    private fun getArticleData() = intent<MainContract.Intent.LoadData>()
+    private fun syncData() = intent<MainContract.Intent.PullToRefresh>()
         .flatMapLatest {
-            wrap{getEveryThingUsecase.get().execute()}
+            wrap {
+                getEveryThingUsecase.get().syncAllData()
+            }
+        }.map {
+            MainContract.PartialStates.SetRefresh(it is Result.Progress)
+        }
+
+
+    private fun getArticle() = intent<MainContract.Intent.LoadData>()
+        .flatMapLatest {
+            wrap(getEveryThingUsecase.get().execute())
         }.map {
             when (it) {
-                is Result.Failure -> MainContract.PartialStates.SetLoading(false)
-                is Result.Progress -> MainContract.PartialStates.SetLoading(true)
+                is Result.Failure -> MainContract.PartialStates.NoChange
+                is Result.Progress -> MainContract.PartialStates.NoChange
                 is Result.Success -> {
                     MainContract.PartialStates.SetArticles(it.value)
                 }
@@ -49,10 +58,9 @@ class MainViewModel @Inject constructor(
     ): MainContract.State {
         return when (partialState) {
             MainContract.PartialStates.NoChange -> currState.copy()
-            is MainContract.PartialStates.SetLoading -> currState.copy(loading = partialState.loading)
-            is MainContract.PartialStates.SetRefresh -> currState.copy(loading = partialState.refreshing)
+            is MainContract.PartialStates.SetRefresh -> currState.copy(pullToRefresh = partialState.refreshing)
             is MainContract.PartialStates.SetArticles -> currState.copy(
-                loading = false,
+                pullToRefresh = false,
                 articles = partialState.list
             )
         }

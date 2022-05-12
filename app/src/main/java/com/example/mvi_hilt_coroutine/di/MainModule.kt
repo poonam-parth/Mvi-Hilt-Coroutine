@@ -13,6 +13,6 @@ class MainModule {
 
     @ViewModelScoped
     @Provides
-    fun state() : MainContract.State = MainContract.State(loading = true)
+    fun state() : MainContract.State = MainContract.State()
 
 }

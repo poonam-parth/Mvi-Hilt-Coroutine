@@ -1,5 +1,8 @@
 package com.example.mvi_hilt_coroutine.data.di
 
+import android.app.Application
+import com.example.mvi_hilt_coroutine.data.db.MainDao
+import com.example.mvi_hilt_coroutine.data.db.MainDatabase
 import com.example.mvi_hilt_coroutine.data.network.ApiService
 import com.squareup.moshi.Moshi
 import dagger.Module
@@ -49,5 +52,14 @@ class DataModule {
             .build()
             .create()
     }
+
+    @Provides
+    @Singleton
+    fun getMainDb(context: Application): MainDatabase = MainDatabase.getInstance(context)
+
+    @Provides
+    @Singleton
+    fun getMainDao(mainDatabase: MainDatabase): MainDao = mainDatabase.mainDao()
+
 
 }

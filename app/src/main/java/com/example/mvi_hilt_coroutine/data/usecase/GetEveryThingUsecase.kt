@@ -4,5 +4,7 @@ import com.example.mvi_hilt_coroutine.data.Repository
 import javax.inject.Inject
 
 class GetEveryThingUsecase @Inject constructor(private val repository: Repository) {
-    suspend fun execute() = repository.getEverything()
+    fun execute() = repository.getEverything()
+
+    suspend fun syncAllData() = repository.syncDataFromServer()
 }

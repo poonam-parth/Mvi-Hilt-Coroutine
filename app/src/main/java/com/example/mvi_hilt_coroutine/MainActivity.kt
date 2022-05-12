@@ -19,9 +19,9 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class MainActivity :
     BaseActivity<MainContract.Intent, MainContract.State, MainContract.ViewEvents, MainContract.PartialStates, MainViewModel>(),
-    NewsAdapter.OnNewsItemClickedListener{
+    NewsAdapter.OnNewsItemClickedListener {
 
-    override val viewModel by lazy {   ViewModelProvider(this)[MainViewModel::class.java] }
+    override val viewModel by lazy { ViewModelProvider(this)[MainViewModel::class.java] }
 
     private val viewBinding by lazy { ActivityMainBinding.inflate(layoutInflater) }
 
@@ -31,13 +31,19 @@ class MainActivity :
         super.onCreate(savedInstanceState)
         setContentView(viewBinding.root)
         initRecycleView()
+        setClickListener()
     }
 
+    private fun setClickListener() {
+        viewBinding.refresh.setOnRefreshListener {
+            pushIntent(MainContract.Intent.PullToRefresh)
+        }
+    }
 
-    private fun initRecycleView(){
+    private fun initRecycleView() {
         newsAdapter = NewsAdapter(emptyList())
         viewBinding.rvNews.adapter = newsAdapter
-        val dividerItemDecoration =  DividerItemDecoration(this, DividerItemDecoration.VERTICAL);
+        val dividerItemDecoration = DividerItemDecoration(this, DividerItemDecoration.VERTICAL);
         viewBinding.rvNews.addItemDecoration(dividerItemDecoration)
         newsAdapter.setClickListener(this)
     }
@@ -45,7 +51,7 @@ class MainActivity :
     override fun render(state: MainContract.State) {
         viewBinding.apply {
             refresh.isRefreshing = state.pullToRefresh
-            if(state.articles.isNotEmpty()){
+            if (state.articles.isNotEmpty()) {
                 lifecycleScope.launch {
                     newsAdapter.updateNewsDiff(state.articles)
                 }

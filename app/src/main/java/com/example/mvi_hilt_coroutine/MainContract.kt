@@ -10,14 +10,12 @@ import javax.inject.Inject
 interface MainContract {
 
     data class State(
-        val loading : Boolean = false,
         val pullToRefresh : Boolean = false,
         val articles : List<Article> = emptyList(),
     ) : UiState
 
     sealed class PartialStates : PartialState<State> {
        object NoChange : PartialStates()
-        class SetLoading(val loading: Boolean) : PartialStates()
         class SetRefresh(val refreshing: Boolean) : PartialStates()
         class SetArticles(val list: List<Article>) : PartialStates()
     }
