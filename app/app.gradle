@@ -6,12 +6,13 @@ plugins {
 }
 
 android {
-    compileSdk 32
+    namespace 'com.example.mvi_hilt_coroutine'
+    compileSdk 37
 
     defaultConfig {
         applicationId "com.example.mvi_hilt_coroutine"
         minSdk 21
-        targetSdk 32
+        targetSdk 36
         versionCode 1
         versionName "1.0"
 
