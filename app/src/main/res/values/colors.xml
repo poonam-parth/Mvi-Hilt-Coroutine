@@ -10,4 +10,5 @@
     <color name="grey_light">#DCDCDC</color>
     <color name="news_primary">#1E3A5F</color>
     <color name="news_primary_dark">#142840</color>
+    <color name="error_red">#D32F2F</color>
 </resources>
