@@ -18,6 +18,7 @@ interface MainContract {
        object NoChange : PartialStates()
         class SetRefresh(val refreshing: Boolean) : PartialStates()
         class SetArticles(val list: List<Article>) : PartialStates()
+        class SetStatusMessage(val statusMessage: String) : PartialStates()
     }
 
     sealed class Intent : UserIntent {

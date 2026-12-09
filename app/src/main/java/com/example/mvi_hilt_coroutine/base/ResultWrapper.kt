@@ -8,13 +8,13 @@ fun <ResponseT> wrap(s: suspend () -> ResponseT): Flow<Result<ResponseT>> {
 }
 
 fun <ResponseT> wrap(f: Flow<ResponseT>): Flow<Result<ResponseT>> {
-    return flowOf<Result<ResponseT>>(Result.Progress())
-        .onCompletion {
-            emitAll(
-                f.map { Result.Success(it) }
-                    .catch {
-                        emit(Result.Failure(it))
-                    }
-            )
+    return flow<Result<ResponseT>> {
+        emit(Result.Progress())
+        f.collect {
+            emit(Result.Success(it))
         }
+    }.catch {
+        emit(Result.Failure(it))
+    }
+
 }
