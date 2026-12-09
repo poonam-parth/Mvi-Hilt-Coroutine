@@ -8,7 +8,7 @@ import androidx.room.RoomDatabase
 @Database(
     entities = [
         ArticleEntity::class
-    ], version = 1,
+    ], version = 2,
     exportSchema = true
 )
 abstract class MainDatabase : RoomDatabase() {
@@ -20,6 +20,7 @@ abstract class MainDatabase : RoomDatabase() {
 
         fun getInstance(context: Application): MainDatabase {
             return Room.databaseBuilder(context, MainDatabase::class.java, DB_NAME)
+                .addMigrations(MIGRATION_1_2)
                 .build()
         }
 

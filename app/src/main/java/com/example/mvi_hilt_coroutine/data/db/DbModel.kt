@@ -7,9 +7,8 @@ import androidx.room.PrimaryKey
 @Entity
 data class ArticleEntity(
     val author: String?,
-    @PrimaryKey
     val title: String,
     val desc: String,
-    val url: String,
+    @PrimaryKey val url: String,
     val urlToImage: String,
 )
