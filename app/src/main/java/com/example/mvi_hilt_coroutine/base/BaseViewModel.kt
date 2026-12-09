@@ -35,7 +35,6 @@ abstract class BaseViewModel<I: UserIntent,S: UiState,VE: ViewEvent,PS: PartialS
             reduce(curr,ps)
         }
         .distinctUntilChanged()
-        .debounce(32)
         .onEach { stateRelay.emit(it) }
         .catch { println("Some State Error $it") }
         .flowOn(Dispatchers.IO)
