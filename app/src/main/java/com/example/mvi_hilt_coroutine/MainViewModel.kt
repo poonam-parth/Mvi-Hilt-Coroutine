@@ -41,12 +41,12 @@ class MainViewModel @Inject constructor(
 
                 is Result.Success -> {
                     MainContract.PartialStates.SetRefresh(false)
-                    MainContract.PartialStates.SetStatusMessage("")
+                    MainContract.PartialStates.SetStatusMessage(R.string.blank)
                 }
 
                 is Result.Failure -> {
                     MainContract.PartialStates.SetStatusMessage(
-                        "Unable to fetch New articles. Retry again."
+                        R.string.unable_fetching
                     )
                 }
             }
@@ -72,12 +72,33 @@ class MainViewModel @Inject constructor(
     ): MainContract.State {
         return when (partialState) {
             MainContract.PartialStates.NoChange -> currState
-            is MainContract.PartialStates.SetRefresh -> currState.copy(pullToRefresh = partialState.refreshing)
-            is MainContract.PartialStates.SetArticles -> currState.copy(articles = partialState.list)
-            is MainContract.PartialStates.SetStatusMessage -> currState.copy(
-                statusMessage = partialState.statusMessage,
-                pullToRefresh = false
-            )
+            is MainContract.PartialStates.SetRefresh -> {
+                val status = if (currState.articles.isNotEmpty()) {
+                    R.string.blank
+                } else {
+                    R.string.fetching_articles
+                }
+                currState.copy(
+                    pullToRefresh = partialState.refreshing,
+                    statusMessage = status
+                )
+            }
+
+            is MainContract.PartialStates.SetArticles -> {
+                val status = if (partialState.list.isEmpty()) {
+                    R.string.no_articles
+                } else {
+                    R.string.blank
+                }
+                currState.copy(articles = partialState.list, statusMessage = status)
+            }
+
+            is MainContract.PartialStates.SetStatusMessage -> {
+                currState.copy(
+                    statusMessage = partialState.statusMessage,
+                    pullToRefresh = false,
+                )
+            }
         }
     }
 }

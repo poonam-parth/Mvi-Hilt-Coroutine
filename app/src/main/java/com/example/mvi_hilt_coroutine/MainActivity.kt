@@ -54,15 +54,16 @@ class MainActivity :
 
     override fun render(state: MainContract.State) {
         viewBinding.refresh.isRefreshing = state.pullToRefresh
-        setStatus(state.statusMessage)
+        setStatus(getString(state.statusMessage))
         setArticleList(state.articles)
     }
 
     fun setStatus(status: String) {
-        viewBinding.statusMessage.visibility = if (status.isNotEmpty()) View.VISIBLE else View.GONE
-        if (status.isNotEmpty()) {
+        viewBinding.statusMessage.visibility = if (status.isNotEmpty()) {
             viewBinding.statusMessage.text = status
-        }
+            View.VISIBLE
+        } else View.GONE
+
     }
 
     fun setArticleList(article: List<Article>) {
@@ -71,9 +72,6 @@ class MainActivity :
             lifecycleScope.launch {
                 newsAdapter.updateNewsDiff(article)
             }
-        } else {
-            viewBinding.rvNews.visibility = View.GONE
-            setStatus(getString(R.string.no_articles))
         }
     }
 
