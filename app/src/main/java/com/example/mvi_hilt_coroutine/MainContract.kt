@@ -5,13 +5,13 @@ import com.example.mvi_hilt_coroutine.base.UiState
 import com.example.mvi_hilt_coroutine.base.UserIntent
 import com.example.mvi_hilt_coroutine.base.ViewEvent
 import com.example.mvi_hilt_coroutine.data.network.Article
-import javax.inject.Inject
 
 interface MainContract {
 
     data class State(
         val pullToRefresh : Boolean = false,
         val articles : List<Article> = emptyList(),
+        val statusMessage : String = ""
     ) : UiState
 
     sealed class PartialStates : PartialState<State> {

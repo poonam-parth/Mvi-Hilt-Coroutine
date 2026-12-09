@@ -4,10 +4,12 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.view.Menu
+import android.view.View
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DividerItemDecoration
 import com.example.mvi_hilt_coroutine.base.BaseActivity
+import com.example.mvi_hilt_coroutine.data.network.Article
 import com.example.mvi_hilt_coroutine.databinding.ActivityMainBinding
 import com.example.mvi_hilt_coroutine.list.NewsAdapter
 import dagger.hilt.android.AndroidEntryPoint
@@ -51,13 +53,27 @@ class MainActivity :
     }
 
     override fun render(state: MainContract.State) {
-        viewBinding.apply {
-            refresh.isRefreshing = state.pullToRefresh
-            if (state.articles.isNotEmpty()) {
-                lifecycleScope.launch {
-                    newsAdapter.updateNewsDiff(state.articles)
-                }
+        viewBinding.refresh.isRefreshing = state.pullToRefresh
+        setStatus(state.statusMessage)
+        setArticleList(state.articles)
+    }
+
+    fun setStatus(status: String) {
+        viewBinding.statusMessage.visibility = if (status.isNotEmpty()) View.VISIBLE else View.GONE
+        if (status.isNotEmpty()) {
+            viewBinding.statusMessage.text = status
+        }
+    }
+
+    fun setArticleList(article: List<Article>) {
+        if (article.isNotEmpty()) {
+            viewBinding.rvNews.visibility = View.VISIBLE
+            lifecycleScope.launch {
+                newsAdapter.updateNewsDiff(article)
             }
+        } else {
+            viewBinding.rvNews.visibility = View.GONE
+            setStatus(getString(R.string.no_articles))
         }
     }
 

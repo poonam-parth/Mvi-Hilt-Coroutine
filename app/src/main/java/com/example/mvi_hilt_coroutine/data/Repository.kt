@@ -1,5 +1,6 @@
 package com.example.mvi_hilt_coroutine.data
 
+import com.example.mvi_hilt_coroutine.BuildConfig
 import com.example.mvi_hilt_coroutine.data.db.MainDao
 import com.example.mvi_hilt_coroutine.data.network.ApiResponse
 import com.example.mvi_hilt_coroutine.data.network.ApiService
@@ -23,7 +24,7 @@ class Repository @Inject constructor(
     }
 
     suspend fun syncDataFromServer(): ApiResponse? {
-        val res = apiService.get().getEverything("keyword", "0c722583ec56460fb2db90d2d253c4e1")
+        val res = apiService.get().getEverything("keyword", BuildConfig.NEWS_API_KEY)
         if (res.isSuccessful && res.body() != null) {
             mainDao.get()
                 .insertAll(*getListEntityFromModelList(res.body()!!.articles).toTypedArray())
