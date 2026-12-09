@@ -39,8 +39,10 @@ class MainViewModel @Inject constructor(
                 is Result.Progress ->
                     MainContract.PartialStates.SetRefresh(true)
 
-                is Result.Success ->
+                is Result.Success -> {
                     MainContract.PartialStates.SetRefresh(false)
+                    MainContract.PartialStates.SetStatusMessage("")
+                }
 
                 is Result.Failure -> {
                     MainContract.PartialStates.SetStatusMessage(
@@ -56,12 +58,7 @@ class MainViewModel @Inject constructor(
             wrap(getEveryThingUsecase.get().execute())
         }.map {
             when (it) {
-                is Result.Failure -> {
-                    MainContract.PartialStates.SetStatusMessage(
-                        it.error.message.toString()
-                    )
-                }
-
+                is Result.Failure -> MainContract.PartialStates.NoChange
                 is Result.Progress -> MainContract.PartialStates.NoChange
                 is Result.Success -> {
                     MainContract.PartialStates.SetArticles(it.value)
@@ -77,9 +74,10 @@ class MainViewModel @Inject constructor(
             MainContract.PartialStates.NoChange -> currState
             is MainContract.PartialStates.SetRefresh -> currState.copy(pullToRefresh = partialState.refreshing)
             is MainContract.PartialStates.SetArticles -> currState.copy(articles = partialState.list)
-            is MainContract.PartialStates.SetStatusMessage -> {
-                currState.copy(statusMessage = partialState.statusMessage, pullToRefresh = false)
-            }
+            is MainContract.PartialStates.SetStatusMessage -> currState.copy(
+                statusMessage = partialState.statusMessage,
+                pullToRefresh = false
+            )
         }
     }
 }
