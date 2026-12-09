@@ -3,6 +3,7 @@ package com.example.mvi_hilt_coroutine
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.view.Menu
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.DividerItemDecoration
@@ -30,6 +31,7 @@ class MainActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(viewBinding.root)
+        setSupportActionBar(viewBinding.toolbar)
         initRecycleView()
         setClickListener()
     }
@@ -73,6 +75,11 @@ class MainActivity :
     override fun onItemClicked(url: String) {
         val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
         startActivity(browserIntent)
+    }
+
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
+        menuInflater.inflate(R.menu.menu_main, menu)
+        return true
     }
 
 
