@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onStart
 import javax.inject.Inject
 
 @HiltViewModel
@@ -32,6 +33,9 @@ class MainViewModel @Inject constructor(
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun syncData() = intent<MainContract.Intent.PullToRefresh>()
+        .onStart {
+            emit(MainContract.Intent.PullToRefresh)
+        }
         .flatMapLatest {
             wrap {
                 getEveryThingUsecase.get().syncAllData()
@@ -42,7 +46,6 @@ class MainViewModel @Inject constructor(
                     MainContract.PartialStates.SetRefresh(true)
 
                 is Result.Success -> {
-                    MainContract.PartialStates.SetRefresh(false)
                     MainContract.PartialStates.SetStatusMessage(R.string.blank)
                 }
 
