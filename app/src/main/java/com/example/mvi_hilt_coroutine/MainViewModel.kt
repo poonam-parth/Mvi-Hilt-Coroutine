@@ -7,6 +7,7 @@ import com.example.mvi_hilt_coroutine.base.wrap
 import com.example.mvi_hilt_coroutine.data.usecase.GetEveryThingUsecase
 import dagger.Lazy
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -29,6 +30,7 @@ class MainViewModel @Inject constructor(
         )
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun syncData() = intent<MainContract.Intent.PullToRefresh>()
         .flatMapLatest {
             wrap {
@@ -39,6 +41,7 @@ class MainViewModel @Inject constructor(
         }
 
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     private fun getArticle() = intent<MainContract.Intent.LoadData>()
         .flatMapLatest {
             wrap(getEveryThingUsecase.get().execute())
