@@ -9,7 +9,9 @@ import dagger.Lazy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class Repository @Inject constructor(
     private val apiService: Lazy<ApiService>,
     private val mainDao: Lazy<MainDao>
