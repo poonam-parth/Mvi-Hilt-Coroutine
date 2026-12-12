@@ -16,9 +16,6 @@ interface MainDao {
     @Insert
     suspend fun insertAll(vararg article: ArticleEntity)
 
-    @Query("SELECT author From ArticleEntity Where title = :title")
-    suspend fun getAuthor(title: String): String
-
     @Delete
     suspend fun deleteTable(article: ArticleEntity)
 
